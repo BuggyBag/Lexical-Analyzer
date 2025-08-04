@@ -1,0 +1,153 @@
+# include < stdio . h >
+# include < stdlib . h >
+# include < ctype . h >
+# include < string . h >
+
+# define MAX_STATES 25
+# define MAX_ALPHABET 40
+# define false 0
+# define true 1
+
+int isKeyword ( const char * str ) {
+    for ( int i = 0 ; keywords [ i ] != NULL ; i ++ ) {
+        if ( strcmp ( str , keywords [ i ] ) == 0 ) {
+            return 1 ;
+        }
+    }
+    return 0 ;
+}
+
+int isOperator ( const char * str ) {
+    for ( int i = 0 ; operators [ i ] != NULL ; i ++ ) {
+        if ( strcmp ( str , operators [ i ] ) == 0 ) {
+            return 1 ;
+        }
+    }
+    return 0 ;
+}
+
+int isDelimiter ( const char * str ) {
+    for ( int i = 0 ; delimiters [ i ] != NULL ; i ++ ) {
+        if ( strcmp ( str , delimiters [ i ] ) == 0 ) {
+            return 1 ;
+        }
+    }
+    return 0 ;
+}
+
+Token createToken ( TokenType type , const char * value ) {
+    Token token ;
+    token . type = type ;
+    strcpy ( token . value , value ) ;
+    return token ;
+}
+
+void printToken ( Token token ) {
+    switch ( token . type ) {
+        case KEYWORD :
+            printf ( " Keyword : %s \n" , token . value ) ;
+            break ;
+        case IDENTIFIER :
+            printf ( " Identifier : %s \n" , token . value ) ;
+            break ;
+        case NUMBER :
+            printf ( " Number : %s \n" , token . value ) ;
+            break ;
+        case OPERATOR :
+            printf ( " Operator : %s \n" , token . value ) ;
+            break ;
+        case DELIMITER :
+            printf ( " Delimiter : %s \n" , token . value ) ;
+            break ;
+        default :
+            printf ( " Unknown : %s \n" , token . value ) ;
+            break ;
+    }
+}
+
+void initDFA ( DFA * dfa , int nStates , int nSymbols , int transitions [ MAX_STATES ] [ MAX_ALPHABET ] , int final [ ] , char symbols [ ] ) {
+    dfa -> num_states = nStates ;
+    dfa -> num_symbols = nSymbols ;
+    
+    for ( int i = 0 ; i < dfa -> num_states ; i ++ ) {
+        for ( int j = 0 ; j < dfa -> num_symbols ; j ++ ) {
+            dfa -> transition [ i ] [ j ] = transitions [ i ] [ j ] ;
+        }
+    }
+
+    for ( int j = 0 ; j < dfa -> num_symbols ; j ++ ) {
+        dfa -> symbols [ j ] = symbols [ j ] ;
+    }
+
+    for ( int i = 0 ; i < dfa -> num_states ; i ++ ) {
+        dfa -> final [ i ] = final [ i ] ;
+    }
+}   
+
+void lexicalAnalyzer ( const char * source ) {
+    int i = 0 ;
+    int length = strlen ( source ) ;
+    char buffer [ 100 ] ;
+    int bufferIndex = 0 ;
+
+    while ( i < length ) {
+        if ( isspace ( source [ i ] ) ) {
+            i ++ ;
+            continue ;
+        }
+
+        if ( isalpha ( source [ i ] ) ) {
+            bufferIndex = 0 ;
+            while ( isalpha ( source [ i ] ) || isdigit ( source [ i ] ) || source [ i ] == '_' ) {
+                buffer [ bufferIndex ++ ] = source [ i ++ ] ;
+            }
+            buffer [ bufferIndex ] = '\0' ;
+            if ( isKeyword ( buffer ) ) {
+                printToken ( createToken ( KEYWORD , buffer ) ) ;
+            } else {
+                printToken ( createToken ( IDENTIFIER , buffer ) ) ;
+            }
+            continue ;
+        }
+
+        if ( isdigit ( source [ i ] ) ) {
+            bufferIndex = 0 ;
+            while ( isdigit ( source [ i ] ) || source [ i ] == '.' ) {
+                buffer [ bufferIndex ++ ] = source [ i ++ ] ;
+            }
+            buffer [ bufferIndex ] = '\0' ;
+            printToken ( createToken ( NUMBER , buffer ) ) ;
+            continue ;
+        }
+
+        bufferIndex = 0 ;
+        while ( isOperator ( buffer ) && i < length ) {
+            buffer [ bufferIndex ++ ] = source [ i ++ ] ;
+        }
+        buffer [ bufferIndex ] = '\0' ;
+        if ( isOperator ( buffer ) ) {
+            printToken ( createToken ( OPERATOR , buffer ) ) ;
+            continue ;
+        }
+
+        bufferIndex = 0 ;
+        if ( isDelimiter ( ( char [ ] ) { source [ i ] , '\0' } ) ) {
+            buffer [ 0 ] = source [ i ] ;
+            buffer [ 1 ] = '\0' ;
+            printToken ( createToken ( DELIMITER , buffer ) ) ;
+            i ++ ;
+            continue ;
+        }
+
+        buffer [ 0 ] = source [ i ] ;
+        buffer [ 1 ] = '\0' ;
+        printToken ( createToken ( UNKNOWN , buffer ) ) ;
+        i ++ ;
+    }
+}
+
+int main ( ) { 
+    
+
+    return 0 ;
+}
